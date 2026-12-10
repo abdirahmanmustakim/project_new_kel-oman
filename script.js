@@ -373,4 +373,57 @@ $("#borrowForm").addEventListener("submit",e=>{
   db.transactions.push({id:id("trx"),memberId,bookId,borrowDate,dueDate,returnDate:null,status:"borrowed",createdAt:Date.now()});
   save();e.target.reset();$("#borrowDate").value=today();$("#dueDate").value=defaultDue.toISOString().slice(0,10);toast("Peminjaman berhasil dicatat.");
 });
+
+function downloadBookReport() {
+  if (!db.books.length) {
+    return toast("Tidak ada data buku untuk diunduh.", true);
+  }
+
+  const headers = [
+    "No",
+    "Judul Buku",
+    "Penulis",
+    "Penerbit",
+    "Tahun Terbit",
+    "ISBN / Kode",
+    "Kategori",
+    "Total Stok",
+    "Sedang Dipinjam",
+    "Stok Tersedia"
+  ];
+
+  const rows = db.books.map((b, i) => [
+    i + 1,
+    `"${String(b.title).replace(/"/g, '""')}"`,
+    `"${String(b.author).replace(/"/g, '""')}"`,
+    `"${String(b.publisher).replace(/"/g, '""')}"`,
+    b.year,
+    `"${String(b.isbn).replace(/"/g, '""')}"`,
+    `"${String(catName(b.categoryId)).replace(/"/g, '""')}"`,
+    b.stock,
+    borrowed(b.id),
+    available(b)
+  ]);
+
+  const csvContent = [
+    headers.join(","),
+    ...rows.map(r => r.join(","))
+  ].join("\n");
+
+  const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  
+  a.href = url;
+  a.download = `Laporan-Buku-Libra-${today()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  toast("Laporan buku berhasil diunduh.");
+}
+
+$("#downloadReport").addEventListener("click", downloadBookReport);
+
 renderAll();
