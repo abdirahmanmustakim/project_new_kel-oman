@@ -140,3 +140,87 @@ html[data-theme="dark"] .theme-toggle {
   color: white;
   border-color: var(--line);
 }
+/* =========================
+   PAGINATION DATA BUKU
+========================= */
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.pagination-info {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: #f0edff;
+  color: var(--purple);
+  border-color: var(--purple);
+}
+
+.page-btn.active {
+  background: var(--purple);
+  color: white;
+  border-color: var(--purple);
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Dark Mode */
+
+html[data-theme="dark"] .page-btn {
+  background: #252a3d;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .page-btn.active {
+  background: var(--purple);
+  color: white;
+}
+
+html[data-theme="dark"] .page-btn:hover:not(:disabled) {
+  background: #373151;
+  color: #a99bff;
+}
+
+/* Responsive */
+
+@media(max-width: 500px) {
+  .pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pagination-buttons {
+    flex-wrap: wrap;
+  }
+}
