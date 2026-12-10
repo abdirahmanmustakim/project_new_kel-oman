@@ -224,3 +224,83 @@ html[data-theme="dark"] .page-btn:hover:not(:disabled) {
     flex-wrap: wrap;
   }
 }
+
+/* =========================
+   HALAMAN ADMINISTRATOR
+========================= */
+.admin-hero {
+  margin-bottom: 20px;
+}
+
+.admin-stats {
+  margin-top: 0;
+}
+
+.admin-chart-panel {
+  margin-top: 20px;
+}
+
+.monthly-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+  min-height: 230px;
+  padding: 8px 4px 0;
+}
+
+.month-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  min-width: 0;
+  height: 220px;
+}
+
+.month-value {
+  min-height: 15px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.month-track {
+  display: flex;
+  align-items: flex-end;
+  width: min(100%, 42px);
+  height: 155px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.month-bar {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #8b7be8, #6957d8);
+  transition: height .25s ease;
+}
+
+.month-label {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media(max-width:700px) {
+  .monthly-chart {
+    gap: 8px;
+  }
+
+  .month-track {
+    width: min(100%, 30px);
+  }
+
+  .month-label {
+    font-size: 9px;
+  }
+}

@@ -68,7 +68,7 @@ function available(book){return Math.max(0,Number(book.stock)-borrowed(book.id))
 function late(t){return t.status==="borrowed"&&t.dueDate<today();}
 function badge(t){return t.status==="returned"?'<span class="pill green">Dikembalikan</span>':late(t)?'<span class="pill red">Terlambat</span>':'<span class="pill orange">Dipinjam</span>';}
 
-function renderAll(){renderDashboard();renderBooks();renderCategories();renderMembers();renderBorrow();renderHistory();fillSelects();}
+function renderAll(){renderDashboard();renderAdministrator();renderBooks();renderCategories();renderMembers();renderBorrow();renderHistory();fillSelects();}
 function renderDashboard(){
   const total=db.books.reduce((n,b)=>n+Number(b.stock),0),out=db.transactions.filter(t=>t.status==="borrowed").length;
   $("#statBooks").textContent=total;$("#statAvailable").textContent=total-out;$("#statBorrowed").textContent=out;$("#statMembers").textContent=db.members.length;
@@ -76,6 +76,52 @@ function renderDashboard(){
   $("#recentRows").innerHTML=recent.length?recent.map(t=>`<tr><td>${safe(memberName(t.memberId))}</td><td>${safe(bookName(t.bookId))}</td><td>${fmt(t.borrowDate)}</td><td>${badge(t)}</td></tr>`).join(""):'<tr><td colspan="4">Belum ada transaksi.</td></tr>';
   $("#categorySummary").innerHTML=db.categories.map(c=>`<div class="summary-row"><span>${safe(c.name)}</span><b>${db.books.filter(b=>b.categoryId===c.id).length} buku</b></div>`).join("")||"Belum ada kategori.";
 }
+
+function renderAdministrator(){
+  const totalBooks=db.books.reduce((total,book)=>total+Number(book.stock||0),0);
+  const activeLoans=db.transactions.filter(transaction=>transaction.status==="borrowed");
+  const lateLoans=activeLoans.filter(transaction=>transaction.dueDate<today());
+
+  $("#adminStatBooks").textContent=totalBooks;
+  $("#adminStatMembers").textContent=db.members.length;
+  $("#adminStatActive").textContent=activeLoans.length;
+  $("#adminStatLate").textContent=lateLoans.length;
+
+  // Siapkan enam bulan terakhir, termasuk bulan saat ini.
+  const months=[];
+  const now=new Date();
+  for(let offset=5;offset>=0;offset--){
+    const date=new Date(now.getFullYear(),now.getMonth()-offset,1);
+    const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+    months.push({
+      key,
+      label:date.toLocaleDateString("id-ID",{month:"short",year:"numeric"}),
+      count:0
+    });
+  }
+
+  const monthCounts=new Map(months.map(month=>[month.key,month]));
+  db.transactions.forEach(transaction=>{
+    const borrowDate=transaction.borrowDate || (transaction.createdAt ? new Date(transaction.createdAt).toISOString().slice(0,10) : "");
+    if(!borrowDate)return;
+    const date=new Date(`${borrowDate}T00:00:00`);
+    if(Number.isNaN(date.getTime()))return;
+    const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+    const month=monthCounts.get(key);
+    if(month)month.count++;
+  });
+
+  const highestCount=Math.max(1,...months.map(month=>month.count));
+  $("#monthlyBorrowChart").innerHTML=months.map(month=>{
+    const height=month.count===0?3:Math.max(8,(month.count/highestCount)*100);
+    return `<div class="month-column">
+      <span class="month-value">${month.count}</span>
+      <div class="month-track"><div class="month-bar" style="height:${height}%"></div></div>
+      <span class="month-label">${safe(month.label)}</span>
+    </div>`;
+  }).join("");
+}
+
 function renderBooks() {
   const q = $("#bookSearch").value.toLowerCase();
   const cat = $("#bookCategoryFilter").value;
@@ -238,7 +284,7 @@ function fillSelects(){
 function showPage(name){
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
   document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-  const titles={dashboard:"Dashboard",books:"Data Buku",categories:"Kategori Buku",members:"Data Anggota",borrow:"Peminjaman Buku",history:"Riwayat Transaksi"};
+  const titles={dashboard:"Dashboard",administrator:"Administrator",books:"Data Buku",categories:"Kategori Buku",members:"Data Anggota",borrow:"Peminjaman Buku",history:"Riwayat Transaksi"};
   $("#pageTitle").textContent=titles[name]||"Dashboard";$("#sidebar").classList.remove("open");
 }
 function openModal(title,fields,action){

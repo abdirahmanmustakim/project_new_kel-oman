@@ -12,6 +12,7 @@
     <div class="brand"><span>▤</span><div>Libra<small>LIBRARY SYSTEM</small></div></div>
     <p class="nav-label">MENU UTAMA</p>
     <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+    <button class="nav" data-page="administrator">♙ Administrator</button>
     <button class="nav" data-page="books">▤ Data Buku</button>
     <button class="nav" data-page="categories">▧ Kategori</button>
     <button class="nav" data-page="members">♙ Anggota</button>
@@ -52,6 +53,29 @@
         </article>
         <article class="panel"><div class="panel-head"><div><h3>Koleksi Kategori</h3><p>Jumlah judul per kategori</p></div></div><div id="categorySummary" class="summary-list"></div></article>
       </div>
+    </section>
+
+    <section class="page" id="administrator">
+      <div class="section-head">
+        <div><h2>Halaman Administrator</h2><p>Ringkasan pengelolaan dan aktivitas perpustakaan.</p></div>
+      </div>
+      <div class="hero admin-hero">
+        <div><small>PANEL ADMINISTRATOR</small><h2>Kelola Aktivitas Perpustakaan</h2><p>Pantau koleksi buku, anggota, dan transaksi peminjaman.</p></div>
+        <span>♙</span>
+      </div>
+      <div class="stats admin-stats">
+        <article><span class="stat-icon purple">▤</span><div><small>Total Eksemplar Buku</small><strong id="adminStatBooks">0</strong></div></article>
+        <article><span class="stat-icon blue">♙</span><div><small>Total Anggota</small><strong id="adminStatMembers">0</strong></div></article>
+        <article><span class="stat-icon orange">⇄</span><div><small>Peminjaman Aktif</small><strong id="adminStatActive">0</strong></div></article>
+        <article><span class="stat-icon green">✓</span><div><small>Peminjaman Terlambat</small><strong id="adminStatLate">0</strong></div></article>
+      </div>
+      <article class="panel admin-chart-panel">
+        <div class="panel-head">
+          <div><h3>Grafik Peminjaman per Bulan</h3><p>Jumlah transaksi berdasarkan tanggal peminjaman dalam 6 bulan terakhir.</p></div>
+          <span class="pill gray">6 Bulan Terakhir</span>
+        </div>
+        <div id="monthlyBorrowChart" class="monthly-chart" role="img" aria-label="Grafik jumlah peminjaman per bulan"></div>
+      </article>
     </section>
 
     <section class="page" id="books">
