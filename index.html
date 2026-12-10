@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Libra - Library Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span>▤</span><div>Libra<small>LIBRARY SYSTEM</small></div></div>
+    <p class="nav-label">MENU UTAMA</p>
+    <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+    <button class="nav" data-page="books">▤ Data Buku</button>
+    <button class="nav" data-page="categories">▧ Kategori</button>
+    <button class="nav" data-page="members">♙ Anggota</button>
+    <button class="nav" data-page="borrow">⇄ Peminjaman</button>
+    <button class="nav" data-page="history">◷ Riwayat Transaksi</button>
+    <div class="profile"><b>A</b><div>Administrator<small>Petugas Perpustakaan</small></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <div><small>LIBRARY MANAGEMENT SYSTEM</small><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="date" id="today"></div>
+    </header>
+
+    <section class="page active" id="dashboard">
+      <div class="hero"><div><small>RINGKASAN PERPUSTAKAAN</small><h2>Selamat datang kembali 👋</h2><p>Pantau koleksi buku dan aktivitas perpustakaan.</p></div><span>▤</span></div>
+      <div class="stats">
+        <article><span class="stat-icon purple">▤</span><div><small>Total Eksemplar Buku</small><strong id="statBooks">0</strong></div></article>
+        <article><span class="stat-icon green">✓</span><div><small>Buku Tersedia</small><strong id="statAvailable">0</strong></div></article>
+        <article><span class="stat-icon orange">⇄</span><div><small>Sedang Dipinjam</small><strong id="statBorrowed">0</strong></div></article>
+        <article><span class="stat-icon blue">♙</span><div><small>Total Anggota</small><strong id="statMembers">0</strong></div></article>
+      </div>
+      <div class="grid-two">
+        <article class="panel"><div class="panel-head"><div><h3>Transaksi Terbaru</h3><p>Aktivitas peminjaman terakhir</p></div><button class="link-btn" data-go="history">Lihat semua →</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ANGGOTA</th><th>BUKU</th><th>TANGGAL PINJAM</th><th>STATUS</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+        </article>
+        <article class="panel"><div class="panel-head"><div><h3>Koleksi Kategori</h3><p>Jumlah judul per kategori</p></div></div><div id="categorySummary" class="summary-list"></div></article>
+      </div>
+    </section>
+
+    <section class="page" id="books">
+      <div class="section-head"><div><h2>Koleksi Buku</h2><p>Kelola seluruh koleksi buku perpustakaan.</p></div><button class="primary" id="addBook">＋ Tambah Buku</button></div>
+      <div class="toolbar"><input id="bookSearch" placeholder="Cari judul, penulis, ISBN..." type="search"><select id="bookCategoryFilter"><option value="">Semua kategori</option></select><select id="bookAvailability"><option value="">Semua stok</option><option value="yes">Tersedia</option><option value="no">Stok habis</option></select><select id="bookSort"><option value="new">Terbaru</option><option value="az">Judul A-Z</option><option value="year">Tahun terbaru</option></select></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>BUKU</th><th>KODE / ISBN</th><th>KATEGORI</th><th>TAHUN</th><th>STOK TERSEDIA</th><th>AKSI</th></tr></thead><tbody id="booksRows"></tbody></table></div><p class="empty hidden" id="booksEmpty">Tidak ada buku yang cocok.</p></article>
+    </section>
+
+    <section class="page" id="categories">
+      <div class="section-head"><div><h2>Kategori Buku</h2><p>Atur pengelompokan koleksi perpustakaan.</p></div><button class="primary" id="addCategory">＋ Tambah Kategori</button></div>
+      <div class="category-grid" id="categoryCards"></div>
+    </section>
+
+    <section class="page" id="members">
+      <div class="section-head"><div><h2>Data Anggota</h2><p>Kelola anggota yang terdaftar di perpustakaan.</p></div><button class="primary" id="addMember">＋ Tambah Anggota</button></div>
+      <div class="toolbar"><input id="memberSearch" type="search" placeholder="Cari nama, ID, atau email..."></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>ANGGOTA</th><th>ID ANGGOTA</th><th>EMAIL</th><th>TELEPON</th><th>TANGGAL DAFTAR</th><th>AKSI</th></tr></thead><tbody id="membersRows"></tbody></table></div><p class="empty hidden" id="membersEmpty">Tidak ada anggota yang cocok.</p></article>
+    </section>
+
+    <section class="page" id="borrow">
+      <div class="section-head"><div><h2>Peminjaman Buku</h2><p>Catat peminjaman buku oleh anggota perpustakaan.</p></div></div>
+      <div class="grid-two borrow-grid">
+        <form class="panel form-panel" id="borrowForm"><h3>Buat Peminjaman</h3><p class="muted">Lengkapi data anggota dan buku yang dipinjam.</p>
+          <label>Anggota<select id="borrowMember" required><option value="">Pilih anggota</option></select></label>
+          <label>Buku<select id="borrowBook" required><option value="">Pilih buku tersedia</option></select></label>
+          <div class="form-row"><label>Tanggal Pinjam<input type="date" id="borrowDate" required></label><label>Batas Pengembalian<input type="date" id="dueDate" required></label></div>
+          <div class="notice">ⓘ Stok buku akan berkurang setelah peminjaman berhasil.</div><button class="primary full" type="submit">Simpan Peminjaman</button>
+        </form>
+        <article class="panel"><div class="panel-head"><div><h3>Peminjaman Aktif</h3><p>Buku yang belum dikembalikan</p></div></div><div id="activeLoans" class="loan-list"></div></article>
+      </div>
+    </section>
+
+    <section class="page" id="history">
+      <div class="section-head"><div><h2>Riwayat Transaksi</h2><p>Seluruh aktivitas peminjaman dan pengembalian.</p></div></div>
+      <div class="toolbar"><input id="historySearch" type="search" placeholder="Cari anggota atau judul buku..."><select id="historyStatus"><option value="">Semua status</option><option value="borrowed">Dipinjam</option><option value="returned">Dikembalikan</option></select></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>ANGGOTA</th><th>BUKU</th><th>TANGGAL PINJAM</th><th>BATAS KEMBALI</th><th>TANGGAL KEMBALI</th><th>STATUS</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="empty hidden" id="historyEmpty">Belum ada transaksi.</p></article>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal"><div class="modal-head"><div><small>FORM DATA</small><h2 id="modalTitle">Tambah Data</h2></div><button class="close" id="closeModal">×</button></div>
+    <form id="modalForm"><div id="modalFields" class="modal-fields"></div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Batal</button><button type="submit" class="primary">Simpan Data</button></div></form>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script src="script.js"></script>
+</body>
+</html>
