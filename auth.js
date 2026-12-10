@@ -1,6 +1,23 @@
 // Mengambil form Register
 const registerForm = document.getElementById("registerForm");
 
+// Mengambil elemen password dan tombol mata
+const password = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+
+// Menampilkan atau menyembunyikan password
+if (togglePassword) {
+  togglePassword.addEventListener("click", function () {
+
+    if (password.type === "password") {
+      password.type = "text";
+    } else {
+      password.type = "password";
+    }
+
+  });
+}
+
 // Mengambil form Login
 const loginForm = document.getElementById("loginForm");
 
