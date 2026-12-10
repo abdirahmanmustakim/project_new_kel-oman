@@ -1,4 +1,34 @@
 const $ = s => document.querySelector(s);
+// =========================
+// DARK MODE
+// =========================
+
+const themeToggle = $("#themeToggle");
+
+// Mengambil tema yang tersimpan
+let currentTheme = localStorage.getItem("theme") || "light";
+
+// Menerapkan tema
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+
+    currentTheme = theme;
+
+    themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+
+    localStorage.setItem("theme", theme);
+}
+
+// Mengganti tema ketika tombol diklik
+themeToggle.addEventListener("click", () => {
+    const newTheme = currentTheme === "light" ? "dark" : "light";
+
+    applyTheme(newTheme);
+});
+
+// Menerapkan tema saat website dibuka
+applyTheme(currentTheme);
+
 const today = () => new Date().toISOString().slice(0,10);
 const id = prefix => `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2,6)}`;
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
