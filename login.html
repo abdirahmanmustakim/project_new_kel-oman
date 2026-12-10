@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Login - Libra Library</title>
+
+    <link rel="stylesheet" href="auth.css" />
+  </head>
+  <body>
+    <main class="auth-container">
+      <section class="auth-card">
+        <!-- Logo -->
+        <div class="auth-brand">
+          <span>▤</span>
+          <div>
+            Libra
+            <small>LIBRARY SYSTEM</small>
+          </div>
+        </div>
+
+        <!-- Header -->
+        <div class="auth-header">
+          <h1>Welcome Back!</h1>
+          <p>Silakan masuk untuk melanjutkan.</p>
+        </div>
+
+        <!-- Form Login -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Masukkan email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Masukkan password"
+              required
+            />
+          </div>
+
+          <p id="authMessage" class="auth-message" aria-live="polite"></p>
+
+          <button type="submit" class="auth-button">Login</button>
+        </form>
+
+        <!-- Link Register -->
+        <p class="auth-footer">
+          Belum memiliki akun?
+          <a href="register.html">Daftar sekarang</a>
+        </p>
+      </section>
+    </main>
+
+    <script src="auth.js"></script>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Register - Libra Library</title>
+
+    <link rel="stylesheet" href="auth.css" />
+  </head>
+  <body>
+    <main class="auth-container">
+      <section class="auth-card">
+        <!-- Logo -->
+        <div class="auth-brand">
+          <span>▤</span>
+          <div>
+            Libra
+            <small>LIBRARY SYSTEM</small>
+          </div>
+        </div>
+
+        <!-- Header -->
+        <div class="auth-header">
+          <h1>Create Account</h1>
+          <p>Daftarkan akun untuk bergabung dengan Libra.</p>
+        </div>
+
+        <!-- Form Register -->
+        <form id="registerForm">
+          <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <input
+              type="text"
+              id="nama"
+              name="nama"
+              placeholder="Masukkan nama lengkap"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Masukkan email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Minimal 8 karakter"
+              minlength="8"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Konfirmasi Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              placeholder="Masukkan ulang password"
+              required
+            />
+          </div>
+
+          <p id="authMessage" class="auth-message" aria-live="polite"></p>
+
+          <button type="submit" class="auth-button">Register</button>
+        </form>
+
+        <!-- Link Login -->
+        <p class="auth-footer">
+          Sudah memiliki akun?
+          <a href="login.html">Login sekarang</a>
+        </p>
+      </section>
+    </main>
+
+    <script src="auth.js"></script>
+  </body>
+</html>
