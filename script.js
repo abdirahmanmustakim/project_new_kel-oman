@@ -1,4 +1,34 @@
 const $ = s => document.querySelector(s);
+// =========================
+// DARK MODE
+// =========================
+
+const themeToggle = $("#themeToggle");
+
+// Mengambil tema yang tersimpan
+let currentTheme = localStorage.getItem("theme") || "light";
+
+// Menerapkan tema
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+
+    currentTheme = theme;
+
+    themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+
+    localStorage.setItem("theme", theme);
+}
+
+// Mengganti tema ketika tombol diklik
+themeToggle.addEventListener("click", () => {
+    const newTheme = currentTheme === "light" ? "dark" : "light";
+
+    applyTheme(newTheme);
+});
+
+// Menerapkan tema saat website dibuka
+applyTheme(currentTheme);
+
 const today = () => new Date().toISOString().slice(0,10);
 const id = prefix => `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2,6)}`;
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -23,6 +53,9 @@ function loadData(){
   try { const raw=localStorage.getItem(KEY); return raw?JSON.parse(raw):structuredClone(seed); }
   catch(e){ console.error(e); return structuredClone(seed); }
 }
+// Pengaturan pagination buku
+let currentBookPage = 1;
+const booksPerPage = 5;
 let db=loadData(), modalAction=null;
 if(!localStorage.getItem(KEY)) localStorage.setItem(KEY,JSON.stringify(db));
 function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll();}
@@ -43,15 +76,139 @@ function renderDashboard(){
   $("#recentRows").innerHTML=recent.length?recent.map(t=>`<tr><td>${safe(memberName(t.memberId))}</td><td>${safe(bookName(t.bookId))}</td><td>${fmt(t.borrowDate)}</td><td>${badge(t)}</td></tr>`).join(""):'<tr><td colspan="4">Belum ada transaksi.</td></tr>';
   $("#categorySummary").innerHTML=db.categories.map(c=>`<div class="summary-row"><span>${safe(c.name)}</span><b>${db.books.filter(b=>b.categoryId===c.id).length} buku</b></div>`).join("")||"Belum ada kategori.";
 }
-function renderBooks(){
-  const q=$("#bookSearch").value.toLowerCase(),cat=$("#bookCategoryFilter").value,availability=$("#bookAvailability").value,sort=$("#bookSort").value;
-  let list=db.books.filter(b=>(`${b.title} ${b.author} ${b.isbn}`.toLowerCase().includes(q))&&(!cat||b.categoryId===cat));
-  if(availability==="yes")list=list.filter(b=>available(b)>0);if(availability==="no")list=list.filter(b=>available(b)===0);
-  if(sort==="az")list.sort((a,b)=>a.title.localeCompare(b.title));if(sort==="year")list.sort((a,b)=>b.year-a.year);
-  if(sort==="new")list.sort((a,b)=>b.id.localeCompare(a.id));
-  $("#booksRows").innerHTML=list.map(b=>`<tr><td><b>${safe(b.title)}</b><br><small>${safe(b.author)} · ${safe(b.publisher)}</small></td><td>${safe(b.isbn)}</td><td>${safe(catName(b.categoryId))}</td><td>${safe(b.year)}</td><td><span class="pill ${available(b)>0?"green":"red"}">${available(b)} / ${b.stock}</span></td><td class="actions"><button class="action" data-action="edit-book" data-id="${b.id}">Edit</button><button class="action delete" data-action="delete-book" data-id="${b.id}">Hapus</button></td></tr>`).join("");
-  $("#booksEmpty").classList.toggle("hidden",list.length>0);
+function renderBooks() {
+  const q = $("#bookSearch").value.toLowerCase();
+  const cat = $("#bookCategoryFilter").value;
+  const availability = $("#bookAvailability").value;
+  const sort = $("#bookSort").value;
+
+  // Filter data buku
+  let list = db.books.filter(b =>
+    (`${b.title} ${b.author} ${b.isbn}`.toLowerCase().includes(q)) &&
+    (!cat || b.categoryId === cat)
+  );
+
+  if (availability === "yes") {
+    list = list.filter(b => available(b) > 0);
+  }
+
+  if (availability === "no") {
+    list = list.filter(b => available(b) === 0);
+  }
+
+  // Sorting data buku
+  if (sort === "az") {
+    list.sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  if (sort === "year") {
+    list.sort((a, b) => b.year - a.year);
+  }
+
+  if (sort === "new") {
+    list.sort((a, b) => b.id.localeCompare(a.id));
+  }
+
+  // Menghitung jumlah halaman
+  const totalPages = Math.ceil(list.length / booksPerPage);
+
+  // Menjaga halaman tetap valid
+  if (currentBookPage > totalPages) {
+    currentBookPage = Math.max(1, totalPages);
+  }
+
+  // Menentukan data yang ditampilkan
+  const startIndex = (currentBookPage - 1) * booksPerPage;
+  const endIndex = startIndex + booksPerPage;
+
+  const paginatedBooks = list.slice(startIndex, endIndex);
+
+  // Menampilkan buku ke tabel
+  $("#booksRows").innerHTML = paginatedBooks.map(b => `
+    <tr>
+      <td>
+        <b>${safe(b.title)}</b><br>
+        <small>${safe(b.author)} · ${safe(b.publisher)}</small>
+      </td>
+      <td>${safe(b.isbn)}</td>
+      <td>${safe(catName(b.categoryId))}</td>
+      <td>${safe(b.year)}</td>
+      <td>
+        <span class="pill ${available(b) > 0 ? "green" : "red"}">
+          ${available(b)} / ${b.stock}
+        </span>
+      </td>
+      <td class="actions">
+        <button class="action" data-action="edit-book" data-id="${b.id}">
+          Edit
+        </button>
+        <button class="action delete" data-action="delete-book" data-id="${b.id}">
+          Hapus
+        </button>
+      </td>
+    </tr>
+  `).join("");
+
+  // Menampilkan pesan jika data kosong
+  $("#booksEmpty").classList.toggle("hidden", list.length > 0);
+
+  // Menampilkan tombol pagination
+  renderBookPagination(list.length, totalPages);
 }
+
+function renderBookPagination(totalBooks, totalPages) {
+  const pagination = $("#bookPagination");
+
+  if (totalPages <= 1) {
+    pagination.innerHTML = "";
+    return;
+  }
+
+  const start = (currentBookPage - 1) * booksPerPage + 1;
+  const end = Math.min(currentBookPage * booksPerPage, totalBooks);
+
+  let buttons = `
+    <button
+      class="page-btn"
+      data-page="${currentBookPage - 1}"
+      ${currentBookPage === 1 ? "disabled" : ""}
+    >
+      &laquo;
+    </button>
+  `;
+
+  for (let i = 1; i <= totalPages; i++) {
+    buttons += `
+      <button
+        class="page-btn ${i === currentBookPage ? "active" : ""}"
+        data-page="${i}"
+      >
+        ${i}
+      </button>
+    `;
+  }
+
+  buttons += `
+    <button
+      class="page-btn"
+      data-page="${currentBookPage + 1}"
+      ${currentBookPage === totalPages ? "disabled" : ""}
+    >
+      &raquo;
+    </button>
+  `;
+
+  pagination.innerHTML = `
+    <span class="pagination-info">
+      Menampilkan ${start}–${end} dari ${totalBooks} buku
+    </span>
+
+    <div class="pagination-buttons">
+      ${buttons}
+    </div>
+  `;
+}
+
 function renderCategories(){
   $("#categoryCards").innerHTML=db.categories.map(c=>`<article class="category-card"><h3>${safe(c.name)}</h3><p>${db.books.filter(b=>b.categoryId===c.id).length} judul buku</p><div class="category-actions"><span class="pill gray">Kategori</span><div><button class="action" data-action="edit-category" data-id="${c.id}">Edit</button><button class="action delete" data-action="delete-category" data-id="${c.id}">Hapus</button></div></div></article>`).join("")||'<article class="panel">Belum ada kategori.</article>';
 }
@@ -142,8 +299,31 @@ $("#today").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",da
 $("#addBook").addEventListener("click",()=>startBookEdit());
 $("#addMember").addEventListener("click",()=>startMemberEdit());
 $("#addCategory").addEventListener("click",()=>startCategoryEdit());
-$("#bookSearch").addEventListener("input",renderBooks);
-["bookCategoryFilter","bookAvailability","bookSort"].forEach(s=>$("#"+s).addEventListener("change",renderBooks));
+// Ketika mencari buku
+$("#bookSearch").addEventListener("input", () => {
+  currentBookPage = 1;
+  renderBooks();
+});
+
+// Ketika filter atau sorting berubah
+["bookCategoryFilter", "bookAvailability", "bookSort"]
+.forEach(s => {
+  $("#" + s).addEventListener("change", () => {
+    currentBookPage = 1;
+    renderBooks();
+  });
+});
+
+// Ketika tombol pagination diklik
+$("#bookPagination").addEventListener("click", e => {
+  const button = e.target.closest("[data-page]");
+
+  if (!button || button.disabled) return;
+
+  currentBookPage = Number(button.dataset.page);
+
+  renderBooks();
+});
 $("#memberSearch").addEventListener("input",renderMembers);
 $("#historySearch").addEventListener("input",renderHistory);
 $("#historyStatus").addEventListener("change",renderHistory);
